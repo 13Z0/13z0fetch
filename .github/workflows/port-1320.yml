@@ -149,6 +149,19 @@ jobs:
           fi
           echo "toolchain: $name ${ver:-the first row}"
 
+      # cc, gcc, c++, g++ and cpp of the steps below - the lock's GCC of 13Z0/13Z0, as in every other run of the
+      # project: the runner's own is Ubuntu's GCC 13.3. The token is for the private release it comes from and stays
+      # in this step
+      - name: The lock's compiler
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          [ -f code/tools/env/cc.sh ] || { echo "::error::a commit older than tools/env/cc.sh: merge master into the branch"; exit 1; }
+          if ! WORK="$RUNNER_TEMP/work" sh code/tools/env/cc.sh > "$RUNNER_TEMP/cc.log" 2>&1; then
+            echo "::error::the lock's compiler did not come: $(grep -c . "$RUNNER_TEMP/cc.log") lines of errors"
+            exit 1
+          fi
+
       - name: Build
         env:
           ARGS: ${{ steps.dirs.outputs.args }}
