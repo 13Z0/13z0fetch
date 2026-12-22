@@ -2,9 +2,9 @@
 # stands of the private 13Z0/13Z0 run a device's own program in it and hold our emulation to what it plays: Ubuntu's MAME
 # of the day (0.264) has the MU100 but not its effects' processor.
 #
-# No ROM here and none in the binary: the workflow takes a public commit and gives a public build of it. The binary is an
-# artifact of the run, 30 days; its sources - the fork at the commit in the artifact's name (MAME: GPL-2.0-or-later as a
-# whole, COPYING beside it).
+# No ROM here and none in the binary: the workflow takes a public commit and gives a public build of it. The binary, packed
+# with xz, is an asset of this repository's release «mame-one» (a chat reads releases; the storage of artifacts it does not) and an
+# artifact of the run; its sources - the fork at the commit in its name (MAME: GPL-2.0-or-later as a whole, COPYING beside it).
 #
 # Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
 #   python3 -I tools/actions/runs.py dispatch 13Z0/upstream-fetch mame-one.yml -f commit=<sha> -f sources=src/mame/yamaha/ymmu100.cpp
@@ -19,6 +19,10 @@ on:
       sources:
         description: "The driver's source file, src/mame/<maker>/<name>.cpp; several - with commas"
         required: true
+      run:
+        description: "A run of this workflow whose build is to be published; empty - build"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -30,18 +34,22 @@ defaults:
 jobs:
   build:
     name: Build
+    if: inputs.run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    outputs:
+      name: ${{ steps.in.outputs.name }}
     env:
       COMMIT: ${{ inputs.commit }}
       SOURCES: ${{ inputs.sources }}
     steps:
       - name: The inputs
+        id: in
         run: |
           [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit - 40 hexadecimal digits"; exit 1; }
           [[ "$SOURCES" =~ ^src/mame/[a-z0-9_/]+\.cpp(,src/mame/[a-z0-9_/]+\.cpp)*$ ]] || { echo "::error::sources - src/mame/<maker>/<name>.cpp"; exit 1; }
           first=${SOURCES%%,*}
-          echo "NAME=mame-$(basename "$first" .cpp)-${COMMIT:0:12}" >> "$GITHUB_ENV"
+          echo "NAME=mame-$(basename "$first" .cpp)-${COMMIT:0:12}" | tee -a "$GITHUB_ENV" | sed 's/^NAME/name/' >> "$GITHUB_OUTPUT"
       - name: The sources at the commit
         run: |
           git init -q mame
@@ -74,3 +82,32 @@ jobs:
             mame/COPYING
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    name: Into the release
+    needs: build
+    if: always() && (needs.build.result == 'success' || inputs.run != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ inputs.run || github.run_id }}
+    steps:
+      - run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::run - a number"; exit 1; }
+      - uses: actions/download-artifact@v7
+        with:
+          run-id: ${{ env.RUN }}
+          github-token: ${{ github.token }}
+          path: got
+      - run: |
+          f=$(find got -type f -name 'mame-*' | head -1)
+          n=$(basename "$f")
+          xz -T0 -9 -c "$f" > "$n.xz"
+          sha256sum "$f" "$n.xz"
+          gh release view mame-one -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create mame-one -R "$GITHUB_REPOSITORY" --title "MAME, one driver" \
+            --notes "MAME with the drivers of one source file, built by mame-one.yml from https://github.com/13Z0/mame at the commit in the file's name. MAME is GPL-2.0-or-later as a whole (COPYING there); no ROM is here."
+          gh release upload mame-one -R "$GITHUB_REPOSITORY" "$n.xz" --clobber
