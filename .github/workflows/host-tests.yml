@@ -1,5 +1,5 @@
 # The host tests of the 13Z0 firmware that need the stands of its ports (tools/local/host_tests.sh of the private
-# 13Z0/13Z0: every port's fork at its BASE with the patches of fw/emulators/<port>, the stands built from them, then
+# 13Z0/13Z0: every port's fork at its BASE with the patches of fw/emu/<port>, the stands built from them, then
 # tools/test_all.py, quick or full, with the --only words asked for) on x64 and on arm64, on the standard runners of
 # this public repository - 4 CPUs, free - while no job of 13Z0/13Z0 starts on a GitHub runner (the spending limit,
 # since 21.11.2026). fw-tests.yml beside it runs the tests that need no stand. The scripts are checked out from
@@ -23,7 +23,7 @@
 # arm64 must be the same (a result may not depend on the machine), which the hashes show here.
 #
 # Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
-#   gh api repos/13Z0/upstream-fetch/actions/workflows/host-tests.yml/dispatches -f ref=master -f 'inputs[only]=md- mcd13-' -f 'inputs[mode]=quick' -f 'inputs[branch]=master' -f 'inputs[compiler]=gcc'
+#   gh api repos/13Z0/upstream-fetch/actions/workflows/host-tests.yml/dispatches -f ref=master -f 'inputs[only]=md- mcd13z0-' -f 'inputs[mode]=quick' -f 'inputs[branch]=master' -f 'inputs[compiler]=gcc'
 # only=all runs every test of the mode (quick: the whole suite of tools/test_all.py, as local-host-tests.yml of 13Z0/13Z0).
 name: Host tests
 

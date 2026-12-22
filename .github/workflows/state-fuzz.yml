@@ -1,5 +1,5 @@
 # Every field of a save state at its bounds - the whole run, a session a job (tools/local/state_fuzz.sh of the
-# private 13Z0/13Z0: the port's fork at its BASE with the patches of fw/emulators/<port>, the stand built with ASan
+# private 13Z0/13Z0: the port's fork at its BASE with the patches of fw/emu/<port>, the stand built with ASan
 # and UBSan, then the fuzzer of the session: each file is a state with one field at a bound, loaded and played), on
 # the standard runners of this public repository - 4 CPUs, free - while no job of 13Z0/13Z0 starts on a GitHub
 # runner (the spending limit, since 21.11.2026). The scripts are checked out from 13Z0/13Z0 at the branch asked for

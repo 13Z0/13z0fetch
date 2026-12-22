@@ -1,5 +1,5 @@
 # The 1320 firmware of a port of 13Z0 and its sizes (tools/local/port_1320.sh of the private 13Z0/13Z0: the port's
-# fork at its BASE with the patches of fw/emulators/<port>, pico_shared with fw/pico_shared/patches, pico-sdk and
+# fork at its BASE with the patches of fw/emu/<port>, pico_shared with fw/contrib/pico_shared/patches, pico-sdk and
 # TinyUSB of the lock), on the standard runners of this public repository - 4 CPUs, free - while no job of 13Z0/13Z0
 # starts on a GitHub runner (the spending limit, since 21.11.2026). The scripts are checked out from 13Z0/13Z0 at the
 # branch asked for (SYNC_TOKEN); the toolchains come from its release «toolchains» in a step of their own, and the
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       port:
-        description: "A folder of fw/emulators/ of 13Z0/13Z0 (pico-peanutGB, pico-infonesPlus, pico-genesisPlus, ...)"
+        description: "A folder of fw/emu/ of 13Z0/13Z0 (pico-peanutGB, pico-infonesPlus, pico-genesisPlus, ...)"
         required: true
       from:
         description: "From patch (the first level - every patch up to it); empty - 0002"
@@ -74,7 +74,7 @@ jobs:
           to=$(jq -r '.inputs.to // ""' "$GITHUB_EVENT_PATH")
           branch=$(jq -r '.inputs.branch // "master"' "$GITHUB_EVENT_PATH")
           case "$port" in
-            '' | */* | .* | *[!A-Za-z0-9._-]*) echo "::error::port - a folder of fw/emulators/"; exit 1 ;;
+            '' | */* | .* | *[!A-Za-z0-9._-]*) echo "::error::port - a folder of fw/emu/"; exit 1 ;;
           esac
           for v in "$from" "$to"; do
             case "$v" in
