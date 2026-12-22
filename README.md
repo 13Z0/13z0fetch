@@ -10,6 +10,7 @@ Snapshot and mirror of upstream issues and pull requests for the [13Z0](https://
 - [`state-fuzz.yml`](.github/workflows/state-fuzz.yml) — by hand: every field of a save state at its bounds, a session a job (`tools/local/state_fuzz.sh` of 13Z0/13Z0); the log has the counts, the report goes to the private 13Z0/runs.
 - [`port-1320.yml`](.github/workflows/port-1320.yml) — by hand: the 1320 firmware of a port with its patches and its sizes, with the toolchain asked for and GCC 15 beside it; the report goes to the private 13Z0/runs, no image leaves the runner.
 - [`script.yml`](.github/workflows/script.yml) — by hand: one script of 13Z0/13Z0 that counts over an open data set too big for a chat; the log has its exit code and seconds, the report goes to the private 13Z0/runs, nothing else of the data leaves the runner.
+- [`mame-one.yml`](.github/workflows/mame-one.yml) — by hand: MAME with the drivers of one source file, built from the public fork 13Z0/mame at a commit; the binary is an artifact of the run, no ROM comes near it.
 - [`delete-branch.yml`](.github/workflows/delete-branch.yml) — by hand: deletes a task branch `wip/...` of 13Z0/13Z0 after its task is accepted (names `wip/...` only; the head goes to the summary, with the command that brings it back).
 - [`status.md`](status.md) — totals of the last run.
 - Trigger: `workflow_dispatch` only, no schedule: a schedule of this new repository came hours late. No `pull_request`, `pull_request_target` or `issue_comment`: a pull request from outside never runs here and never sees a secret.

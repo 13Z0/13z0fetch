@@ -1,0 +1,76 @@
+# MAME with the drivers of one source file alone - built from 13Z0's public fork 13Z0/mame on a free standard runner. The
+# stands of the private 13Z0/13Z0 run a device's own program in it and hold our emulation to what it plays: Ubuntu's MAME
+# of the day (0.264) has the MU100 but not its effects' processor.
+#
+# No ROM here and none in the binary: the workflow takes a public commit and gives a public build of it. The binary is an
+# artifact of the run, 30 days; its sources - the fork at the commit in the artifact's name (MAME: GPL-2.0-or-later as a
+# whole, COPYING beside it).
+#
+# Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
+#   python3 -I tools/actions/runs.py dispatch 13Z0/upstream-fetch mame-one.yml -f commit=<sha> -f sources=src/mame/yamaha/ymmu100.cpp
+name: MAME, one driver
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "A commit of 13Z0/mame, 40 characters"
+        required: true
+      sources:
+        description: "The driver's source file, src/mame/<maker>/<name>.cpp; several - with commas"
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      COMMIT: ${{ inputs.commit }}
+      SOURCES: ${{ inputs.sources }}
+    steps:
+      - name: The inputs
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit - 40 hexadecimal digits"; exit 1; }
+          [[ "$SOURCES" =~ ^src/mame/[a-z0-9_/]+\.cpp(,src/mame/[a-z0-9_/]+\.cpp)*$ ]] || { echo "::error::sources - src/mame/<maker>/<name>.cpp"; exit 1; }
+          first=${SOURCES%%,*}
+          echo "NAME=mame-$(basename "$first" .cpp)-${COMMIT:0:12}" >> "$GITHUB_ENV"
+      - name: The sources at the commit
+        run: |
+          git init -q mame
+          git -C mame remote add origin https://github.com/13Z0/mame
+          git -C mame fetch -q --depth 1 origin "$COMMIT"
+          git -C mame checkout -q FETCH_HEAD
+          test "$(git -C mame rev-parse HEAD)" = "$COMMIT"
+      - name: What the build needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libsdl2-dev libsdl2-ttf-dev libfontconfig-dev libasound2-dev libxinerama-dev libxi-dev
+      - name: Build
+        working-directory: mame
+        env:
+          ARCHOPTS: -U_FORTIFY_SOURCE
+        run: |
+          g++ --version | head -1
+          make -j"$(($(nproc) + 1))" REGENIE=1 SUBTARGET=one SOURCES="$SOURCES" TOOLS=0 USE_QTDEBUG=0 NO_USE_PORTAUDIO=1 NO_USE_PULSEAUDIO=1 NOWERROR=1 > "$RUNNER_TEMP/make.log" 2>&1 \
+            || { tail -60 "$RUNNER_TEMP/make.log"; exit 1; }
+          mv one "$NAME"
+          strip "$NAME"
+          ./"$NAME" -version
+          ./"$NAME" -listfull | head -20
+          sha256sum "$NAME" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: |
+            mame/${{ env.NAME }}
+            mame/COPYING
+          if-no-files-found: error
+          retention-days: 30
