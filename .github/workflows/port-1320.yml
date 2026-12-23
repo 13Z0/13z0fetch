@@ -42,6 +42,10 @@ on:
         description: "The second compiler of the measure, a second job: a row of toolchains.tsv; none - the toolchain only"
         required: false
         default: "13z0-15.3.0"
+      stack:
+        description: "1 - the last level once more with -fstack-usage -fcallgraph-info=su: GCC's call graphs and what the ELF tells go into stack/ of the report as text, the count - stack/report.txt"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -165,6 +169,7 @@ jobs:
       - name: Build
         env:
           ARGS: ${{ steps.dirs.outputs.args }}
+          STACK_USAGE: ${{ inputs.stack == '1' && '1' || '0' }}
         run: |
           export OUT="$RUNNER_TEMP/out" WORK="$RUNNER_TEMP/work" JOBS="$(nproc)"
           mkdir -p "$OUT"
