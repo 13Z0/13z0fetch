@@ -11,6 +11,9 @@
 # 13z0fetch/sweep/<day>-<run>.tsv, a line per request to GitHub with its HTTP status. One that failed stays a day and is
 # listed as any other.
 #
+# Then the links: a document of 13Z0/13Z0 that still links to a deleted run gets the link to what is kept of it
+# (tools/actions/sweep_links.sh there), one commit, when there is any.
+#
 # This log is public, so it carries numbers only.
 #
 # Once a day by schedule, and by hand. A schedule comes hours late here (upstream-fetch.yml, at the top), which does no
@@ -18,8 +21,8 @@
 # without activity in it:
 # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
 #
-# actions: write - the runs of this repository, with the job's token; SYNC_TOKEN - the push to 13Z0/runs and the names of
-# the folders of 13Z0/13z0issues. One sweep at a time: the group below.
+# actions: write - the runs of this repository, with the job's token; SYNC_TOKEN - the push to 13Z0/runs, the names of the
+# folders of 13Z0/13z0issues and the commit of the links to 13Z0/13Z0. One sweep at a time: the group below.
 #
 # From a chat, for runs of its own that are no longer needed (without runs, hours may not be less than 24):
 #   gh api repos/13Z0/13z0fetch/actions/workflows/sweep.yml/dispatches -f ref=master -f 'inputs[runs]=<number> <number>' -f 'inputs[hours]=0'
@@ -71,9 +74,7 @@ jobs:
             echo "::error::no SYNC_TOKEN secret"
             exit 1
           fi
-          git init -q code
-          git -C code fetch -q --no-tags --depth 1 "https://x-access-token:$T@github.com/13Z0/13Z0.git" master
-          git -C code checkout -q FETCH_HEAD
+          git clone -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/13Z0.git" code
           echo "commit $(git -C code rev-parse HEAD)"
 
       - name: Sweep
@@ -85,3 +86,10 @@ jobs:
           DRY: ${{ inputs.dry && '--dry' || '' }}
         run: |
           python3 -I code/tools/actions/sweep_runs.py --hours "$HOURS" --runs "$RUNS" --work "$RUNNER_TEMP/sweep" $DRY
+
+      - name: Links
+        if: ${{ !cancelled() && !inputs.dry }}
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          sh code/tools/actions/sweep_links.sh
