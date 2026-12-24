@@ -21,7 +21,7 @@
 # behind a running fetch would cancel a fetch queued there, and the other way round. A ledger beside a running
 # fetch does no harm: they touch different files of the data, and the push is retried over a rebase.
 #
-# Trigger: workflow_dispatch only, as everywhere in this repository. This log carries totals only.
+# Trigger: workflow_dispatch only, as everywhere here but sweep.yml. This log carries totals only.
 name: Ledger
 
 on:

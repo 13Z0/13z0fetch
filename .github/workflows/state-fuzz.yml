@@ -16,7 +16,7 @@
 # output, a line a failed case, the stand's reports of the first failures, text only - goes to the private
 # 13Z0/runs, state-fuzz-free/<day>-<run>/<system>-<session>/ (its clone in 13Z0/13Z0 - data/local/).
 #
-# Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
+# Triggers: workflow_dispatch only, as everywhere here but sweep.yml. From a chat:
 #   gh api repos/13Z0/13z0fetch/actions/workflows/state-fuzz.yml/dispatches -f ref=master -f 'inputs[system]=md' -f 'inputs[branch]=master' -f 'inputs[compiler]=gcc'
 name: State fuzz
 

@@ -14,7 +14,7 @@
 # to the private 13Z0/runs, port-1320/<port>/<day>[-N]/, the place of local-port-1320.yml of 13Z0/13Z0 (its clone
 # there - data/local/; tools/local/port_compilers.py reads both).
 #
-# Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
+# Triggers: workflow_dispatch only, as everywhere here but sweep.yml. From a chat:
 #   gh api repos/13Z0/13z0fetch/actions/workflows/port-1320.yml/dispatches -f ref=master -f 'inputs[port]=pico-peanutGB' -f 'inputs[from]=0005' -f 'inputs[branch]=master'
 name: Port 1320
 
