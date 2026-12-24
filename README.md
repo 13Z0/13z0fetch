@@ -1,4 +1,4 @@
-# upstream-fetch
+# 13z0fetch
 
 Snapshot and mirror of upstream issues and pull requests for the [13Z0](https://13z0.com) project, and host tests and port builds of its firmware, run on the GitHub-hosted runners of this public repository.
 
@@ -14,7 +14,7 @@ Snapshot and mirror of upstream issues and pull requests for the [13Z0](https://
 - [`delete-branch.yml`](.github/workflows/delete-branch.yml) — by hand: deletes a task branch `wip/...` of 13Z0/13Z0 after its task is accepted (names `wip/...` only; the head goes to the summary, with the command that brings it back).
 - [`status.md`](status.md) — totals of the last run.
 - Trigger: `workflow_dispatch` only, no schedule: a schedule of this new repository came hours late. No `pull_request`, `pull_request_target` or `issue_comment`: a pull request from outside never runs here and never sees a secret.
-- The scripts live in the private 13Z0/13Z0 and are checked out at run time; the data goes to the private 13Z0/upstream-issues. This repository holds only the workflows, this README, the status and the license.
-- The public log carries totals only: upstreams, requests and errors per job; for the firmware - how many tests or levels, how many ok, and a hash of the lines. The inputs that name private work (a branch, a test, a port) are read from the event and masked, a branch is checked out by its commit. The details - the full run log of the fetch, the lines and the output of the tests, the report of a build - are files in the private 13Z0/upstream-issues and 13Z0/runs.
+- The scripts live in the private 13Z0/13Z0 and are checked out at run time; the data goes to the private 13Z0/13z0issues. This repository holds only the workflows, this README, the status and the license.
+- The public log carries totals only: upstreams, requests and errors per job; for the firmware - how many tests or levels, how many ok, and a hash of the lines. The inputs that name private work (a branch, a test, a port) are read from the event and masked, a branch is checked out by its commit. The details - the full run log of the fetch, the lines and the output of the tests, the report of a build - are files in the private 13Z0/13z0issues and 13Z0/runs.
 
 License: [BSD-2-Clause](LICENSE).

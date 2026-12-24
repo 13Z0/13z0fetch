@@ -7,7 +7,7 @@
 # artifact of the run; its sources - the fork at the commit in its name (MAME: GPL-2.0-or-later as a whole, COPYING beside it).
 #
 # Triggers: workflow_dispatch only, as everywhere in this repository. From a chat:
-#   python3 -I tools/actions/runs.py dispatch 13Z0/upstream-fetch mame-one.yml -f commit=<sha> -f sources=src/mame/yamaha/ymmu100.cpp
+#   python3 -I tools/actions/runs.py dispatch 13Z0/13z0fetch mame-one.yml -f commit=<sha> -f sources=src/mame/yamaha/ymmu100.cpp
 name: MAME, one driver
 
 on:

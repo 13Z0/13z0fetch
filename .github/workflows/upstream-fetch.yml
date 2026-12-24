@@ -2,7 +2,7 @@
 # 13Z0/13Z0) on the standard runners of this public repository: they cost nothing, and the private repository has
 # started no job on a GitHub runner since 21.11.2026. The scripts are checked out from 13Z0/13Z0
 # (tools/upstream/fetch_parts.py, fetch_issues.py, mirror.py); the data and the full log go to the private
-# 13Z0/upstream-issues in one commit at the end. This log carries totals only: upstreams, requests, errors.
+# 13Z0/13z0issues in one commit at the end. This log carries totals only: upstreams, requests, errors.
 #
 # By hand only: a schedule of this new repository came hours late - on 30.11.2026 the 02:33 UTC run at 12:00 UTC, the
 # 10:13 UTC Ledger at 23:23 UTC.
@@ -11,7 +11,7 @@
 # then, with ledger ticked (the default), the Ledger workflow of this repository over the new mirror. Also: the
 # snapshot alone (mirror empty), the mirror alone (mirror = all or fork names).
 #
-# The parts: every job computes its own from the same commits of 13Z0/13Z0 and 13Z0/upstream-issues and the same
+# The parts: every job computes its own from the same commits of 13Z0/13Z0 and 13Z0/13z0issues and the same
 # moment, so no plan and no names pass through this run; a part hands its changes to the commit job as a diff,
 # encrypted with SYNC_TOKEN, since an artifact of a public repository can be downloaded by anyone. 4 parts by
 # default: a job makes about 2 500 requests an hour (pico-sdk: 416 in 596 s), the job token has 15 000 an hour for
@@ -21,7 +21,7 @@
 #
 # Trigger: workflow_dispatch only - no schedule (above), no pull_request, pull_request_target or issue_comment, so a
 # pull request from outside never runs here and never sees a secret. SYNC_TOKEN: a fine-grained token for
-# 13Z0/13Z0 and 13Z0/upstream-issues only (Contents and Actions: read and write); the upstreams are read with the
+# 13Z0/13Z0 and 13Z0/13z0issues only (Contents and Actions: read and write); the upstreams are read with the
 # job's token, and the Ledger is started with it too. Every run commits status.md here: the totals of the last run.
 name: Upstream fetch
 
@@ -107,10 +107,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Data - 13Z0/upstream-issues
+      - name: Data - 13Z0/13z0issues
         uses: actions/checkout@v7
         with:
-          repository: 13Z0/upstream-issues
+          repository: 13Z0/13z0issues
           ref: master
           token: ${{ secrets.SYNC_TOKEN }}
           path: data
@@ -181,13 +181,13 @@ jobs:
 
       # by its commit and quietly: actions/checkout of a commit prints «HEAD is now at <commit> <subject>», and
       # the subject of a private commit has no place in this public log
-      - name: Data - 13Z0/upstream-issues
+      - name: Data - 13Z0/13z0issues
         env:
           T: ${{ secrets.SYNC_TOKEN }}
           AT: ${{ needs.plan.outputs.data }}
         run: |
           git init -q data
-          git -C data fetch -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/upstream-issues.git" "$AT"
+          git -C data fetch -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/13z0issues.git" "$AT"
           git -C data checkout -q FETCH_HEAD
 
       # The step stops before the job does, so what was read is packed and handed over even when something outruns
@@ -253,7 +253,7 @@ jobs:
       - name: Result
         if: steps.run.outputs.code != '0'
         run: |
-          echo "::error::mirror part ${{ matrix.part }}: code ${{ steps.run.outputs.code }} - an upstream failed or the comparison found a miss; the log is in 13Z0/upstream-issues"
+          echo "::error::mirror part ${{ matrix.part }}: code ${{ steps.run.outputs.code }} - an upstream failed or the comparison found a miss; the log is in 13Z0/13z0issues"
           exit 1
 
   snapshot:
@@ -278,13 +278,13 @@ jobs:
 
       # by its commit and quietly: actions/checkout of a commit prints «HEAD is now at <commit> <subject>», and
       # the subject of a private commit has no place in this public log
-      - name: Data - 13Z0/upstream-issues
+      - name: Data - 13Z0/13z0issues
         env:
           T: ${{ secrets.SYNC_TOKEN }}
           AT: ${{ needs.plan.outputs.data }}
         run: |
           git init -q data
-          git -C data fetch -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/upstream-issues.git" "$AT"
+          git -C data fetch -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/13z0issues.git" "$AT"
           git -C data checkout -q FETCH_HEAD
 
       - name: Snapshot
@@ -325,7 +325,7 @@ jobs:
       - name: Result
         if: steps.run.outputs.code != '0'
         run: |
-          echo "::error::snapshot: code ${{ steps.run.outputs.code }} - an upstream failed; the log is in 13Z0/upstream-issues"
+          echo "::error::snapshot: code ${{ steps.run.outputs.code }} - an upstream failed; the log is in 13Z0/13z0issues"
           exit 1
 
   commit:
@@ -355,10 +355,10 @@ jobs:
           git -C code fetch -q --depth 1 --no-tags "https://x-access-token:$T@github.com/13Z0/13Z0.git" "$AT"
           git -C code checkout -q FETCH_HEAD
 
-      - name: Data - 13Z0/upstream-issues
+      - name: Data - 13Z0/13z0issues
         uses: actions/checkout@v7
         with:
-          repository: 13Z0/upstream-issues
+          repository: 13Z0/13z0issues
           ref: master
           token: ${{ secrets.SYNC_TOKEN }}
           path: data
@@ -504,5 +504,5 @@ jobs:
       - name: Result
         if: always() && (needs.mirror.result == 'failure' || needs.snapshot.result == 'failure' || steps.apply.outputs.bad != '0' || steps.gql.outputs.code != '0' && steps.gql.outputs.code != '')
         run: |
-          echo "::error::mirror: ${{ needs.mirror.result }}, snapshot: ${{ needs.snapshot.result }}, parts not applied: ${{ steps.apply.outputs.bad }}, GraphQL check: ${{ steps.gql.outputs.code }} - the log is in 13Z0/upstream-issues"
+          echo "::error::mirror: ${{ needs.mirror.result }}, snapshot: ${{ needs.snapshot.result }}, parts not applied: ${{ steps.apply.outputs.bad }}, GraphQL check: ${{ steps.gql.outputs.code }} - the log is in 13Z0/13z0issues"
           exit 1
