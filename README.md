@@ -12,8 +12,9 @@ Snapshot and mirror of upstream issues and pull requests for the [13Z0](https://
 - [`script.yml`](.github/workflows/script.yml) — by hand: one script of 13Z0/13Z0 that counts over an open data set too big for a chat; the log has its exit code and seconds, the report goes to the private 13Z0/runs, nothing else of the data leaves the runner.
 - [`mame-one.yml`](.github/workflows/mame-one.yml) — by hand: MAME with the drivers of one source file, built from the public fork 13Z0/mame at a commit; the binary goes to the release «mame-one», no ROM comes near it.
 - [`delete-branch.yml`](.github/workflows/delete-branch.yml) — by hand: deletes a task branch `wip/...` of 13Z0/13Z0 after its task is accepted (names `wip/...` only; the head goes to the summary, with the command that brings it back).
-- [`status.md`](status.md) — totals of the last run.
-- Trigger: `workflow_dispatch` only, no schedule: a schedule of this new repository came hours late. No `pull_request`, `pull_request_target` or `issue_comment`: a pull request from outside never runs here and never sees a secret.
+- [`sweep.yml`](.github/workflows/sweep.yml) — once a day and by hand: deletes the finished runs of this repository a day after their end, once a line of each, and the logs of one without a report, are in the private 13Z0/runs. So a run is here for a day; what it left stays there.
+- [`status.md`](status.md) — totals of the last fetch.
+- Trigger: `workflow_dispatch`; a schedule — `sweep.yml` alone: here it comes hours late, and only a sweep can take that. No `pull_request`, `pull_request_target` or `issue_comment`: a pull request from outside never runs here and never sees a secret.
 - The scripts live in the private 13Z0/13Z0 and are checked out at run time; the data goes to the private 13Z0/13z0issues. This repository holds only the workflows, this README, the status and the license.
 - The public log carries totals only: upstreams, requests and errors per job; for the firmware - how many tests or levels, how many ok, and a hash of the lines. The inputs that name private work (a branch, a test, a port) are read from the event and masked, a branch is checked out by its commit. The details - the full run log of the fetch, the lines and the output of the tests, the report of a build - are files in the private 13Z0/13z0issues and 13Z0/runs.
 

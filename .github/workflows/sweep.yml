@@ -1,0 +1,85 @@
+# The finished runs of this repository, deleted a day after their end once what is kept of them is in the private
+# 13Z0/runs: a line of the list 13z0fetch/<year-month>.tsv - the run's number, workflow, result, times, commit and the
+# folder of its report - and, of a run that left no report, the logs of its jobs. The script is
+# tools/actions/sweep_runs.py of the private 13Z0/13Z0: the lines go to origin first, the list is read again from there,
+# and only a run whose line is in it is deleted. A day: the one who started a run reads its state and log by the number
+# and may start its failed jobs again, and that works while the run exists.
+#
+# The runs of this workflow itself are deleted by the next one without a line: each leaves a journal there,
+# 13z0fetch/sweep/<day>-<run>.tsv, a line per request to GitHub with its HTTP status. One that failed stays a day and is
+# listed as any other.
+#
+# This log is public, so it carries numbers only.
+#
+# Once a day by schedule, and by hand. A schedule comes hours late here (upstream-fetch.yml, at the top), which does no
+# harm to this one: a run waits a little longer. GitHub turns the schedule of a public repository off after 60 days
+# without activity in it:
+# https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+#
+# actions: write - the runs of this repository, with the job's token; SYNC_TOKEN - the push to 13Z0/runs and the names of
+# the folders of 13Z0/13z0issues. One sweep at a time: the group below.
+#
+# From a chat, for runs of its own that are no longer needed (without runs, hours may not be less than 24):
+#   gh api repos/13Z0/13z0fetch/actions/workflows/sweep.yml/dispatches -f ref=master -f 'inputs[runs]=<number> <number>' -f 'inputs[hours]=0'
+name: Sweep
+
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "How long a finished run stays, hours: 24, or less for the runs named below"
+        required: false
+        default: "24"
+      runs:
+        description: "Only these runs, numbers with spaces between them; empty - every one that is due"
+        required: false
+        default: ""
+      dry:
+        description: "Count only: nothing is written, nothing is deleted"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: sweep
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sweep:
+    name: Sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # by git itself and quietly, as in host-tests.yml: actions/checkout prints the subject of a private commit
+      - name: Scripts - 13Z0/13Z0
+        env:
+          T: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          if [ -z "$T" ]; then
+            echo "::error::no SYNC_TOKEN secret"
+            exit 1
+          fi
+          git init -q code
+          git -C code fetch -q --no-tags --depth 1 "https://x-access-token:$T@github.com/13Z0/13Z0.git" master
+          git -C code checkout -q FETCH_HEAD
+          echo "commit $(git -C code rev-parse HEAD)"
+
+      - name: Sweep
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+          HOURS: ${{ inputs.hours || '24' }}
+          RUNS: ${{ inputs.runs }}
+          DRY: ${{ inputs.dry && '--dry' || '' }}
+        run: |
+          python3 -I code/tools/actions/sweep_runs.py --hours "$HOURS" --runs "$RUNS" --work "$RUNNER_TEMP/sweep" $DRY
