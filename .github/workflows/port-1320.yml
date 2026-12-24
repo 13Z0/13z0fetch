@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # The 1320 firmware of a port of 13Z0 and its sizes (tools/local/port_1320.sh of the private 13Z0/13Z0: the port's
 # fork at its BASE with the patches of fw/emu/<port>, pico_shared with fw/contrib/pico_shared/patches, pico-sdk and
 # TinyUSB of the lock), on the standard runners of this public repository - 4 CPUs, free - while no job of 13Z0/13Z0

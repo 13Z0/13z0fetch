@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # Snapshot and mirror of the issues and pull requests of the upstreams of 13Z0 (upstream/repos.txt of the private
 # 13Z0/13Z0) on the standard runners of this public repository: they cost nothing, and the private repository has
 # started no job on a GitHub runner since 21.11.2026. The scripts are checked out from 13Z0/13Z0

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # Deleting a task branch wip/* of the private 13Z0/13Z0 after its task is accepted - the job of 13Z0/13Z0's own
 # delete-branch.yml (task 280 there), on the standard runner of this public repository while no job of 13Z0/13Z0
 # starts on a GitHub runner (the spending limit, since 21.11.2026; task 400). A cloud session cannot delete a branch

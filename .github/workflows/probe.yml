@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # Probe: does a job start on a GitHub-hosted runner of this public repository while jobs of the private 13Z0/13Z0 are
 # stopped by the account's spending limit, how big is the runner, what API limits the job token gets on a public
 # upstream, and does the SYNC_TOKEN secret read the private 13Z0/13Z0 and 13Z0/13z0issues. Prints totals only.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # The finished runs of this repository, deleted a day after their end once what is kept of them is in the private
 # 13Z0/runs: a line of the list 13z0fetch/<year-month>.tsv - the run's number, workflow, result, times, commit and the
 # folder of its report - and, of a run that left no report, the logs of its jobs. The script is

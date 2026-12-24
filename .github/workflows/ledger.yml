@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # The verdict ledger of the review of the upstreams of 13Z0, after the mirror (the private 13Z0/13Z0:
 # docs/upstream/ledger.md): every record of the mirror gets a verdict, and what is left to read is «the snapshot
 # minus the ledger». This workflow does the part no model is needed for, on the standard runners of this public

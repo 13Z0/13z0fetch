@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # The host tests of the 13Z0 firmware that need the stands of its ports (tools/local/host_tests.sh of the private
 # 13Z0/13Z0: every port's fork at its BASE with the patches of fw/emu/<port>, the stands built from them, then
 # tools/test_all.py, quick or full, with the --only words asked for) on x64 and on arm64, on the standard runners of

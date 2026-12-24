@@ -19,3 +19,5 @@ Snapshot and mirror of upstream issues and pull requests for the [13Z0](https://
 - The public log carries totals only: upstreams, requests and errors per job; for the firmware - how many tests or levels, how many ok, and a hash of the lines. The inputs that name private work (a branch, a test, a port) are read from the event and masked, a branch is checked out by its commit. The details - the full run log of the fetch, the lines and the output of the tests, the report of a build - are files in the private 13Z0/13z0issues and 13Z0/runs.
 
 License: [BSD-2-Clause](LICENSE).
+
+© [13Z0](https://13z0.com)

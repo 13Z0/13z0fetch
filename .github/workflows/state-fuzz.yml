@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # Every field of a save state at its bounds - the whole run, a session a job (tools/local/state_fuzz.sh of the
 # private 13Z0/13Z0: the port's fork at its BASE with the patches of fw/emu/<port>, the stand built with ASan
 # and UBSan, then the fuzzer of the session: each file is a state with one field at a bound, loaded and played), on

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # The host tests of the 13Z0 firmware (tools/test_all.py of the private 13Z0/13Z0) on x64 and on arm64, on the
 # standard runners of this public repository - 4 CPUs, 16 GB, free - while no job of 13Z0/13Z0 starts on a GitHub
 # runner (the spending limit, since 21.11.2026). The scripts are checked out from 13Z0/13Z0 at the branch asked for

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # One script of the private 13Z0/13Z0 on a standard runner of this public repository - for a count over an open data
 # set that is too big for a chat: the script fetches the data into the runner's work folder (WORK), its report - text -
 # goes to OUT, and from there to the private 13Z0/runs, script-free/<day>-<run>/. Nothing of the data leaves the runner

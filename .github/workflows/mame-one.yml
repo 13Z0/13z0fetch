@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
 # MAME with the drivers of one source file alone - built from 13Z0's public fork 13Z0/mame on a free standard runner. The
 # stands of the private 13Z0/13Z0 run a device's own program in it and hold our emulation to what it plays: Ubuntu's MAME
 # of the day (0.264) has the MU100 but not its effects' processor.
