@@ -30,7 +30,7 @@ on:
         required: false
         default: ""
       arch:
-        description: "x64 or arm64"
+        description: "x64, arm64, or mac - GitHub's newest Mac, for what only that has"
         required: false
         default: x64
 
@@ -44,7 +44,7 @@ defaults:
 jobs:
   script:
     name: Script
-    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || inputs.arch == 'mac' && 'macos-latest' || 'ubuntu-24.04' }}
     timeout-minutes: 350
     steps:
       - name: Inputs and SYNC_TOKEN
@@ -96,8 +96,9 @@ jobs:
 
       # cc, gcc, c++, g++ and cpp of the steps below - the lock's GCC of 13Z0/13Z0, as in every other run of the
       # project: the runner's own is Ubuntu's GCC 13.3. The token is for the private release it comes from and stays
-      # in this step
+      # in this step. It is not built for a Mac: a script there takes what it needs itself
       - name: The lock's compiler
+        if: inputs.arch != 'mac'
         env:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
@@ -132,7 +133,7 @@ jobs:
           {
             echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo "script: $HT_SCRIPT, branch: $HT_BRANCH, commit: ${HT_SHA:0:9}${HT_PART:+, part $HT_PART}"
-            echo "exit: $code, seconds: $((SECONDS - t0)), $(uname -m), $(nproc) CPUs"
+            echo "exit: $code, seconds: $((SECONDS - t0)), $(uname -m), $(getconf _NPROCESSORS_ONLN) CPUs"
             echo "compiler: $(cc --version | head -n 1)"
           } > "$OUT/env.txt"
           tail -n 400 "$RUNNER_TEMP/run.log" > "$OUT/run-tail.log"
@@ -147,7 +148,8 @@ jobs:
         run: |
           src=$RUNNER_TEMP/out
           [ -e "$src/env.txt" ] || { echo "no report"; exit 0; }
-          bin=$(find "$src" -type f \( -size +4M -o -exec grep -qaP '\x00' {} \; \) -print)
+          # no grep -P: a Mac has none, and every file would pass there
+          bin=$(find "$src" -type f -size +4M; find "$src" -type f -exec sh -c 'LC_ALL=C tr -d "\000" < "$1" | cmp -s - "$1" || echo "$1"' _ {} \;)
           if [ -n "$bin" ]; then
             echo "::error::the report holds what may not leave the runner: $(echo "$bin" | wc -l) files"
             exit 1
