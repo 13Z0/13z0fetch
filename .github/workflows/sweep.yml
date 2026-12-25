@@ -63,7 +63,8 @@ jobs:
   sweep:
     name: Sweep
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # a thousand runs are half an hour: GitHub asks for a second between two deletions
+    timeout-minutes: 350
     steps:
       # by git itself and quietly, as in host-tests.yml: actions/checkout prints the subject of a private commit
       - name: Scripts - 13Z0/13Z0
