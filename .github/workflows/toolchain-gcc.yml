@@ -1,0 +1,186 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright (c) 13Z0 https://13z0.com
+# GCC for the host stands of 13Z0 on the standard runners of this public repository - 4 CPUs, x64 and arm64, free -
+# while no job of 13Z0/13Z0 starts on a GitHub runner (the spending limit of the month). The scripts are checked out
+# from the private 13Z0/13Z0 at the branch asked for (SYNC_TOKEN): its build script takes GCC's sources from the
+# public fork 13Z0/gcc, builds C and C++ and tries the compiler; the build runs without the token. The archive goes to
+# the private release «toolchains» of 13Z0/13Z0, where every other run takes its compiler from, and the tail of the log
+# with the archive's SHA-256 to the private 13Z0/runs, toolchain-gcc/<day>-<run>-<arch>/.
+#
+# This log is public, so it carries totals only: seconds, bytes and the exit code; the branch is read from the event
+# and masked, the commit is fetched by git itself, quietly - as in script.yml, where the reasons are written down.
+#
+# Triggers: workflow_dispatch only, as everywhere here but sweep.yml. From a chat:
+#   gh api repos/13Z0/13z0fetch/actions/workflows/toolchain-gcc.yml/dispatches -f ref=master -f 'inputs[branch]=master'
+name: Toolchain GCC
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A release tag of 13Z0/gcc or a commit of its branch, releases/gcc-16@<40 digits>; empty - the default of 13Z0/13Z0"
+        required: false
+        default: ""
+      patches:
+        description: "A folder of patches of 13Z0/13Z0; empty - the default there, none - GCC as it is"
+        required: false
+        default: ""
+      branch:
+        description: "The branch of 13Z0/13Z0: master, or wip/<task> before it is merged"
+        required: false
+        default: master
+      arch:
+        description: "both, x64 or arm64"
+        required: false
+        default: both
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: GCC - ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(inputs.arch == 'x64' && '["x64"]' || inputs.arch == 'arm64' && '["arm64"]' || '["x64", "arm64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 180
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Inputs and SYNC_TOKEN
+        env:
+          T: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          tag=$(jq -r '.inputs.tag // ""' "$GITHUB_EVENT_PATH")
+          patches=$(jq -r '.inputs.patches // ""' "$GITHUB_EVENT_PATH")
+          branch=$(jq -r '.inputs.branch // "master"' "$GITHUB_EVENT_PATH")
+          case "$tag" in
+            '' | releases/gcc-[0-9]*.[0-9]*.[0-9]* | releases/gcc-[0-9]*@*) ;;
+            *) echo "::error::tag - releases/gcc-<version> or releases/gcc-16@<commit>"; exit 1 ;;
+          esac
+          case "$tag" in *[!A-Za-z0-9./@-]*) echo "::error::tag"; exit 1 ;; esac
+          case "$patches" in *[!A-Za-z0-9.-]* | .*) echo "::error::patches - the name of a folder"; exit 1 ;; esac
+          case "$branch" in
+            '' | -* | /* | *..* | *[!A-Za-z0-9._/-]*) echo "::error::branch - master or wip/<task>"; exit 1 ;;
+          esac
+          if [ -z "$T" ]; then
+            echo "::error::no SYNC_TOKEN secret"
+            exit 1
+          fi
+          [ -z "$patches" ] || echo "::add-mask::$patches"
+          [ "$branch" = master ] || echo "::add-mask::$branch"
+          if ! sha=$(GH_TOKEN="$T" gh api "repos/13Z0/13Z0/git/ref/heads/$branch" --jq .object.sha 2> /dev/null); then
+            echo "::error::13Z0/13Z0 has no such branch"
+            exit 1
+          fi
+          # an archive that cannot be delivered is not worth an hour: may the token write to the release at all
+          echo "run $GITHUB_RUN_ID, $ARCH" > "$RUNNER_TEMP/probe-$GITHUB_RUN_ID-$ARCH.txt"
+          if ! GH_TOKEN="$T" gh release upload toolchains -R 13Z0/13Z0 "$RUNNER_TEMP/probe-$GITHUB_RUN_ID-$ARCH.txt" --clobber > /dev/null 2>&1; then
+            echo "::error::the token of this repository does not write to the release of 13Z0/13Z0"
+            exit 1
+          fi
+          GH_TOKEN="$T" gh release delete-asset toolchains -R 13Z0/13Z0 "probe-$GITHUB_RUN_ID-$ARCH.txt" --yes > /dev/null 2>&1 || true
+          {
+            echo "TAG_IN=$tag"
+            echo "PATCHES_IN=$patches"
+            echo "SHA=$sha"
+            echo "DAY=$(TZ=Europe/Prague date +%Y-%m-%d)"
+          } >> "$GITHUB_ENV"
+          echo "commit $sha"
+
+      - name: Scripts - 13Z0/13Z0
+        env:
+          T: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          git init -q code
+          git -C code fetch -q --no-tags --depth 1 "https://x-access-token:$T@github.com/13Z0/13Z0.git" "$SHA"
+          git -C code checkout -q FETCH_HEAD
+          [ -f code/tools/toolchains/build_gcc.sh ] || { echo "::error::that commit has no build script"; exit 1; }
+          # the defaults are 13Z0/13Z0's own, of its workflow for the paid runners
+          of() { awk -v k="$1:" '$1 == k { on = 1 } on && $1 == "default:" { print $2; exit }' code/.github/workflows/gcc-build.yml | tr -d '"'; }
+          [ -n "$TAG_IN" ] || echo "TAG_IN=$(of tag)" >> "$GITHUB_ENV"
+          [ -n "$PATCHES_IN" ] || echo "PATCHES_IN=$(of patches)" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q libgmp-dev libmpfr-dev libmpc-dev flex bison texinfo xz-utils > /dev/null
+          case "$PATCHES_IN" in
+            '' | none) ;;
+            *) export GCC_PATCHES="$PWD/code/tools/toolchains/gcc-patches/$PATCHES_IN" ;;
+          esac
+          code=0 t0=$SECONDS
+          sh code/tools/toolchains/build_gcc.sh "$TAG_IN" "$RUNNER_TEMP/gcc" > "$RUNNER_TEMP/run.log" 2>&1 || code=$?
+          echo "exit $code, seconds $((SECONDS - t0)), $(nproc) CPUs"
+          exit "$code"
+
+      - name: Archive - the release «toolchains» of 13Z0/13Z0
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP/gcc"
+          asset=$(ls gcc-*-13z0-linux-*.tar.xz)
+          sha=$(cut -d ' ' -f 1 "$asset.sha256")
+          size=$(wc -c < "$asset" | tr -d ' ')
+          [ "$(sha256sum "$asset" | cut -d ' ' -f 1)" = "$sha" ] || { echo "::error::the archive is not the one of the build"; exit 1; }
+          printf '%s\tsha256 %s bytes %s\n' "$asset" "$sha" "$size" > "$RUNNER_TEMP/archive.txt"
+          for i in 1 2 3 4 5; do
+            if gh release upload toolchains -R 13Z0/13Z0 "$asset" --clobber > /dev/null 2>&1; then
+              echo "the archive: $size bytes, in the release"
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          echo "::error::the archive did not go to the release five times"
+          exit 1
+
+      # text only, as in script.yml: a file with a NUL byte or over 4 MB stops the commit
+      - name: Report - 13Z0/runs
+        if: always() && env.SHA != ''
+        env:
+          T: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          src=$RUNNER_TEMP/out
+          mkdir -p "$src"
+          [ ! -s "$RUNNER_TEMP/run.log" ] || tail -n 400 "$RUNNER_TEMP/run.log" > "$src/run-tail.log"
+          [ ! -s "$RUNNER_TEMP/gcc/build.log" ] || { grep -a '^build_gcc: ' "$RUNNER_TEMP/gcc/build.log" > "$src/steps.log" || true; tail -n 400 "$RUNNER_TEMP/gcc/build.log" > "$src/build-tail.log"; }
+          [ ! -s "$RUNNER_TEMP/archive.txt" ] || cp "$RUNNER_TEMP/archive.txt" "$src/"
+          {
+            echo "run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "commit: ${SHA:0:9}, tag: $TAG_IN, patches: $PATCHES_IN, $(uname -m), $(nproc) CPUs"
+          } > "$src/env.txt"
+          bin=$(find "$src" -type f \( -size +4M -o -exec grep -qaP '\x00' {} \; \) -print)
+          if [ -n "$bin" ]; then
+            echo "::error::the report holds what may not leave the runner: $(echo "$bin" | wc -l) files"
+            exit 1
+          fi
+          if ! git clone -q --depth 1 "https://x-access-token:$T@github.com/13Z0/runs.git" "$RUNNER_TEMP/runs" 2> /dev/null; then
+            echo "::error::the token of this repository does not reach the private 13Z0/runs: the report stays on the runner"
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/runs"
+          dest=toolchain-gcc/$DAY-$GITHUB_RUN_ID-$ARCH
+          for _ in 1 2 3 4 5 6 7 8; do
+            mkdir -p "$(dirname "$dest")"
+            rm -rf "$dest"
+            cp -R "$src" "$dest"
+            git add -A "$dest"
+            printf '%s\n\n%s\n' "Toolchain GCC: run $GITHUB_RUN_ID, $ARCH" \
+              "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/msg"
+            git -c user.name=Actions -c user.email=github@13z0.com commit -q -F "$RUNNER_TEMP/msg"
+            if git push -q origin HEAD:master 2> /dev/null; then
+              echo "report: 13Z0/runs, $dest"
+              exit 0
+            fi
+            sleep $((3 + RANDOM % 18))
+            git fetch -q origin master
+            git reset -q --hard FETCH_HEAD
+          done
+          echo "::error::the push to 13Z0/runs did not go through eight times"
+          exit 1

@@ -28,6 +28,10 @@ on:
         description: "The part, <i>/<n>, for a script that works in parts"
         required: false
         default: ""
+      arch:
+        description: "x64 or arm64"
+        required: false
+        default: x64
 
 permissions:
   contents: read
@@ -39,8 +43,8 @@ defaults:
 jobs:
   script:
     name: Script
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    runs-on: ${{ inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 240
     steps:
       - name: Inputs and SYNC_TOKEN
         env:
