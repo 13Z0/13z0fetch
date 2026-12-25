@@ -3,7 +3,8 @@
 # One script of the private 13Z0/13Z0 on a standard runner of this public repository - for a count over an open data
 # set that is too big for a chat: the script fetches the data into the runner's work folder (WORK), its report - text -
 # goes to OUT, and from there to the private 13Z0/runs, script-free/<day>-<run>/. Nothing of the data leaves the runner
-# but what the script counts. The script runs without the token.
+# but what the script counts. The script runs without the token; a tool of ours that it needs from a private release is
+# fetched before it, by a script of its own (.prepare.sh).
 #
 # This log is public, so it carries totals only: the script's exit code, its seconds, the files and lines of the
 # report; the script's path and the branch are read from the event and masked, the commit is fetched by git itself,
@@ -103,6 +104,21 @@ jobs:
           [ -f code/tools/env/cc.sh ] || { echo "::error::a commit older than tools/env/cc.sh: merge master into the branch"; exit 1; }
           if ! WORK="$RUNNER_TEMP/cc" sh code/tools/env/cc.sh > "$RUNNER_TEMP/cc.log" 2>&1; then
             echo "::error::the lock's compiler did not come: $(grep -c . "$RUNNER_TEMP/cc.log") lines of errors"
+            exit 1
+          fi
+
+      # a tool of ours that the script needs from a private release of 13Z0/13Z0: the script beside it, .prepare.sh in place
+      # of .sh, puts it into WORK; no such script - nothing is done. The token is for that release and stays in this step
+      - name: What the script needs
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          prepare="code/${HT_SCRIPT%.sh}.prepare.sh"
+          [ -f "$prepare" ] || exit 0
+          export WORK="$RUNNER_TEMP/work"
+          mkdir -p "$WORK"
+          if ! sh "$prepare" > "$RUNNER_TEMP/prepare.log" 2>&1; then
+            echo "::error::what the script needs did not come: $(grep -c . "$RUNNER_TEMP/prepare.log") lines of errors"
             exit 1
           fi
 
